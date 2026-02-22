@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "nom": "Laptop",
+        "description": "High performance laptop",
+        "prix": 12000,
+        "quantiteEnStock": 10,
+        "categorie": "ELECTRONIQUE"
+    },
+    {
+        "id": 2,
+        "nom": "Mouse",
+        "description": "Wireless mouse",
+        "prix": 200,
+        "quantiteEnStock": 50,
+        "categorie": "ELECTRONIQUE"
+    }
+]

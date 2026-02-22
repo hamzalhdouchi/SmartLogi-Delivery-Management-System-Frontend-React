@@ -1,0 +1,155 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+      <div>
+        <h2 class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+          Mes Colis
+        </h2>
+        <p class="text-gray-500 mt-1">Suivez vos envois en temps réel</p>
+      </div>
+      <button
+        class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md"
+        (click)="createNewDelivery()">
+        <i class="fas fa-plus mr-2"></i>Nouvelle Livraison
+      </button>
+    </div>
+
+    <!-- Parcels Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      @for (parcel of myParcels; track parcel.id) {
+      <div
+        class="group bg-white rounded-2xl shadow-md overflow-hidden hover:-translate-y-2 hover:shadow-2xl transition-all duration-300 cursor-pointer border border-gray-100"
+        (click)="trackParcel(parcel)">
+
+        <!-- Card Header with Status & Priority -->
+        <div class="p-6 pb-4">
+          <div class="flex justify-between items-start mb-4">
+            <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide"
+              [ngClass]="getStatusBadgeClass(parcel.statut)">
+              <span class="w-2 h-2 rounded-full mr-2 animate-pulse" [ngClass]="getStatusDotClass(parcel.statut)"></span>
+              {{ getStatusLabel(parcel.statut) }}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium"
+              [ngClass]="getPriorityClass(parcel.priorite)">
+              <i class="fas fa-flag mr-1"></i>
+              {{ parcel.priorite }}
+            </span>
+          </div>
+
+          <!-- Description -->
+          <h5 class="text-lg font-bold text-gray-800 mb-4 line-clamp-2 group-hover:text-[#667eea] transition-colors">
+            <i class="fas fa-box mr-2 text-[#667eea]"></i>
+            {{ parcel.description || 'Sans description' }}
+          </h5>
+
+          <!-- Details -->
+          <div class="space-y-3 text-sm">
+            <!-- Destinataire -->
+            <div class="flex items-center text-gray-600">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center mr-3">
+                <i class="fas fa-user text-indigo-500"></i>
+              </div>
+              <div>
+                <span class="text-xs text-gray-400">Destinataire</span>
+                <p class="font-medium">{{ parcel.destinataireNom || 'Non assigné' }}</p>
+              </div>
+            </div>
+
+            <!-- Ville Destination -->
+            <div class="flex items-center text-gray-600">
+              <div class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center mr-3">
+                <i class="fas fa-map-marker-alt text-green-500"></i>
+              </div>
+              <div>
+                <span class="text-xs text-gray-400">Destination</span>
+                <p class="font-medium">{{ parcel.villeDestination || 'Non spécifiée' }}</p>
+              </div>
+            </div>
+
+            <!-- Poids -->
+            <div class="flex items-center text-gray-600">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center mr-3">
+                <i class="fas fa-weight-hanging text-blue-500"></i>
+              </div>
+              <div>
+                <span class="text-xs text-gray-400">Poids</span>
+                <p class="font-medium">{{ parcel.poids }} kg</p>
+              </div>
+            </div>
+
+            <!-- Livreur (if assigned) -->
+            @if (parcel.livreurNom) {
+            <div class="flex items-center text-gray-600">
+              <div class="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center mr-3">
+                <i class="fas fa-truck text-orange-500"></i>
+              </div>
+              <div>
+                <span class="text-xs text-gray-400">Livreur</span>
+                <p class="font-medium">{{ parcel.livreurNom }}</p>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-100">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs text-gray-400">
+              <i class="fas fa-calendar-alt mr-1"></i>
+              {{ parcel.dateCreation | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-2">
+            <!-- View Details - Always visible -->
+            <a [routerLink]="['/parcels', parcel.id]"
+              class="flex-1 inline-flex items-center justify-center px-3 py-2 border-2 border-[#667eea] text-[#667eea] rounded-lg hover:bg-[#667eea] hover:text-white transition-all duration-300 text-sm font-semibold"
+              (click)="$event.stopPropagation()">
+              <i class="fas fa-eye mr-1"></i>Détails
+            </a>
+
+            <!-- Edit & Cancel Buttons - Only when CREE -->
+            @if (parcel.statut === 'CREE') {
+            <button
+              class="inline-flex items-center justify-center px-3 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-all duration-300 text-sm font-semibold"
+              (click)="editParcel(parcel); $event.stopPropagation()" title="Modifier">
+              <i class="fas fa-edit"></i>
+            </button>
+
+            <button
+              class="inline-flex items-center justify-center px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all duration-300 text-sm font-semibold"
+              (click)="cancelParcel(parcel); $event.stopPropagation()" title="Annuler">
+              <i class="fas fa-times"></i>
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Empty State -->
+      @if (myParcels.length === 0) {
+      <div class="col-span-full">
+        <div class="bg-white rounded-2xl shadow-lg p-12 text-center border border-gray-100">
+          <div
+            class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-[#667eea]/10 to-[#764ba2]/10 rounded-full flex items-center justify-center">
+            <i class="fas fa-box-open text-5xl text-[#667eea]"></i>
+          </div>
+          <h4 class="text-2xl font-bold text-gray-800 mb-3">Aucun colis pour le moment</h4>
+          <p class="text-gray-500 mb-8 max-w-md mx-auto">
+            Commencez par créer votre première livraison et suivez-la en temps réel
+          </p>
+          <button
+            class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md"
+            (click)="createNewDelivery()">
+            <i class="fas fa-plus mr-2"></i>Créer une livraison
+          </button>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>

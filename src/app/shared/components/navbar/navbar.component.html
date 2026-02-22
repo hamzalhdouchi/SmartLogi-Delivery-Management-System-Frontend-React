@@ -1,0 +1,304 @@
+<!-- Modern Glassmorphism Navbar -->
+<nav
+  class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-gradient-to-r from-[#667eea]/95 via-[#764ba2]/95 to-[#667eea]/95 shadow-2xl border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-18 py-3">
+
+      <!-- Logo with Animation -->
+      <a class="flex items-center gap-3 group" routerLink="/dashboard">
+        <div class="relative">
+          <div
+            class="absolute inset-0 bg-white/20 rounded-xl blur-lg group-hover:bg-white/30 transition-all duration-500">
+          </div>
+          <div
+            class="relative bg-white/10 backdrop-blur-sm p-2.5 rounded-xl border border-white/20 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+            <i class="fas fa-truck-fast text-white text-xl"></i>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span
+            class="text-white font-bold text-xl tracking-tight group-hover:tracking-wide transition-all duration-300">SmartLogi</span>
+          <span class="text-white/60 text-xs font-medium -mt-0.5">Livraison Intelligente</span>
+        </div>
+      </a>
+
+      <!-- Mobile Toggle with Animation -->
+      <button
+        class="lg:hidden relative p-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all duration-300 group"
+        type="button" (click)="toggleNavbar()" aria-controls="navbarMain" [attr.aria-expanded]="!isCollapsed"
+        aria-label="Toggle navigation">
+        <div class="flex flex-col gap-1.5 w-5">
+          <span class="block h-0.5 bg-white rounded-full transition-all duration-300" [class.rotate-45]="!isCollapsed"
+            [class.translate-y-2]="!isCollapsed"></span>
+          <span class="block h-0.5 bg-white rounded-full transition-all duration-300"
+            [class.opacity-0]="!isCollapsed"></span>
+          <span class="block h-0.5 bg-white rounded-full transition-all duration-300" [class.-rotate-45]="!isCollapsed"
+            [class.-translate-y-2]="!isCollapsed"></span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      @if (authService.isAuthenticated()) {
+      <div class="hidden lg:flex items-center gap-1">
+
+        <!-- Dashboard -->
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/dashboard" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-home text-sm"></i>
+          <span>Accueil</span>
+        </a>
+
+        <!-- New Parcel - Client Only -->
+        @if (isClient()) {
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/parcels/new" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-plus-circle text-sm"></i>
+          <span>Nouveau Colis</span>
+        </a>
+        }
+
+        <!-- Parcels - Manager & Driver -->
+        @if (isManager() || isDriver()) {
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/parcels" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-boxes-stacked text-sm"></i>
+          <span>Colis</span>
+        </a>
+        }
+
+        <!-- Manager Only
+        @if (isManager()) {
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/clients" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-users text-sm"></i>
+          <span>Clients</span>
+        </a> -->
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/drivers" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-id-card text-sm"></i>
+          <span>Livreurs</span>
+        </a>
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/zones" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-map-location-dot text-sm"></i>
+          <span>Zones</span>
+        </a>
+        <a class="nav-pill flex items-center gap-2 px-4 py-2.5 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-all duration-300 text-sm font-medium"
+          routerLink="/products" routerLinkActive="!bg-white/20 !text-white shadow-lg">
+          <i class="fas fa-boxes-stacked text-sm"></i>
+          <span>Produits</span>
+        </a>
+        }
+      </div>
+      }
+
+      <!-- User Menu (Desktop) -->
+      @if (authService.isAuthenticated()) {
+      <div class="hidden lg:flex items-center gap-3">
+
+        <!-- User Dropdown -->
+        <div class="relative group">
+          <button class="flex items-center gap-3 px-4 py-2 rounded-xl hover:bg-white/10 transition-all duration-300">
+            <div
+              class="w-9 h-9 rounded-lg bg-gradient-to-br from-white/30 to-white/10 flex items-center justify-center">
+              <i class="fas fa-user text-white text-sm"></i>
+            </div>
+            <div class="text-left hidden xl:block">
+              <p class="text-white font-semibold text-sm leading-tight">{{ userDisplayName }}</p>
+              <p class="text-white/60 text-xs">
+                @if (isManager()) { Manager }
+                @else if (isDriver()) { Livreur }
+                @else { Client }
+              </p>
+            </div>
+            <i
+              class="fas fa-chevron-down text-white/60 text-xs ml-1 group-hover:rotate-180 transition-transform duration-300"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div
+            class="absolute right-0 top-full mt-2 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 border border-gray-200/50 transform translate-y-2 group-hover:translate-y-0">
+            <div class="px-4 py-3 border-b border-gray-100">
+              <p class="font-semibold text-gray-800">{{ userDisplayName }}</p>
+              <p class="text-sm text-gray-500">
+                @if (isManager()) { Gestionnaire }
+                @else if (isDriver()) { Livreur }
+                @else { Client }
+              </p>
+            </div>
+            <a class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-[#667eea]/10 hover:to-[#764ba2]/10 transition-all duration-200 cursor-pointer"
+              routerLink="/profile">
+              <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                <i class="fas fa-user text-blue-600 text-sm"></i>
+              </div>
+              <span class="font-medium">Mon Profil</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-[#667eea]/10 hover:to-[#764ba2]/10 transition-all duration-200 cursor-pointer"
+              routerLink="/settings">
+              <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center">
+                <i class="fas fa-cog text-gray-600 text-sm"></i>
+              </div>
+              <span class="font-medium">Paramètres</span>
+            </a>
+            <hr class="my-2 border-gray-100">
+            <a class="flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 transition-all duration-200 cursor-pointer"
+              (click)="logout()">
+              <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center">
+                <i class="fas fa-sign-out-alt text-red-600 text-sm"></i>
+              </div>
+              <span class="font-medium">Déconnexion</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Logout Button -->
+        <button (click)="logout()"
+          class="w-10 h-10 rounded-xl flex items-center justify-center text-white/80 hover:text-red-200 hover:bg-red-500/20 transition-all duration-300 border border-transparent hover:border-red-500/30"
+          title="Déconnexion">
+          <i class="fas fa-power-off"></i>
+        </button>
+      </div>
+      }
+
+      <!-- Auth Buttons (Not Authenticated - Desktop) -->
+      @if (!authService.isAuthenticated()) {
+      <div class="hidden lg:flex items-center gap-3">
+        <a class="px-5 py-2.5 text-white/90 hover:text-white font-medium rounded-xl hover:bg-white/10 transition-all duration-300"
+          routerLink="/login">
+          Connexion
+        </a>
+        <a class="px-5 py-2.5 bg-white text-[#667eea] font-semibold rounded-xl hover:bg-white/90 hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md"
+          routerLink="/register">
+          <i class="fas fa-rocket mr-2"></i>Commencer
+        </a>
+      </div>
+      }
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="lg:hidden overflow-hidden transition-all duration-300" [class.max-h-0]="isCollapsed"
+      [class.max-h-screen]="!isCollapsed" [class.opacity-0]="isCollapsed" [class.opacity-100]="!isCollapsed"
+      id="navbarMain">
+      <div class="py-4 space-y-2 border-t border-white/20">
+        @if (authService.isAuthenticated()) {
+
+        <!-- User Info Card -->
+        <div
+          class="flex items-center gap-3 px-4 py-3 mb-4 bg-white/10 backdrop-blur-sm rounded-xl border border-white/20">
+          <div
+            class="w-12 h-12 rounded-xl bg-gradient-to-br from-white/30 to-white/10 flex items-center justify-center border border-white/30">
+            <i class="fas fa-user text-white text-lg"></i>
+          </div>
+          <div>
+            <p class="text-white font-semibold">{{ userDisplayName }}</p>
+            <p class="text-white/60 text-sm">
+              @if (isManager()) { Gestionnaire }
+              @else if (isDriver()) { Livreur }
+              @else { Client }
+            </p>
+          </div>
+        </div>
+
+        <!-- Mobile Nav Links -->
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/dashboard" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+            <i class="fas fa-home"></i>
+          </div>
+          <span class="font-medium">Tableau de bord</span>
+        </a>
+
+        @if (isClient()) {
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/parcels/new" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-green-500/30 flex items-center justify-center">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <span class="font-medium">Nouveau Colis</span>
+        </a>
+        }
+
+        @if (isManager() || isDriver()) {
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/parcels" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+            <i class="fas fa-boxes-stacked"></i>
+          </div>
+          <span class="font-medium">Colis</span>
+        </a>
+        }
+
+        @if (isManager()) {
+        <div class="pt-2 pb-1 px-4">
+          <span class="text-white/40 text-xs font-semibold uppercase tracking-wider">Administration</span>
+        </div>
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/clients" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-blue-500/30 flex items-center justify-center">
+            <i class="fas fa-users"></i>
+          </div>
+          <span class="font-medium">Clients</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/drivers" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-orange-500/30 flex items-center justify-center">
+            <i class="fas fa-id-card"></i>
+          </div>
+          <span class="font-medium">Livreurs</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/zones" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-purple-500/30 flex items-center justify-center">
+            <i class="fas fa-map-location-dot"></i>
+          </div>
+          <span class="font-medium">Zones</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/products" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/30 flex items-center justify-center">
+            <i class="fas fa-boxes-stacked"></i>
+          </div>
+          <span class="font-medium">Produits</span>
+        </a>
+        }
+
+        <hr class="border-white/20 my-3">
+
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/profile" routerLinkActive="bg-white/20 text-white">
+          <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span class="font-medium">Mon Profil</span>
+        </a>
+
+        <a class="flex items-center gap-3 px-4 py-3 text-red-300 hover:text-red-200 hover:bg-red-500/20 rounded-xl transition-all cursor-pointer"
+          (click)="logout()">
+          <div class="w-10 h-10 rounded-lg bg-red-500/30 flex items-center justify-center">
+            <i class="fas fa-sign-out-alt"></i>
+          </div>
+          <span class="font-medium">Déconnexion</span>
+        </a>
+        }
+
+        @if (!authService.isAuthenticated()) {
+        <a class="flex items-center gap-3 px-4 py-3 text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+          routerLink="/login">
+          <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+            <i class="fas fa-sign-in-alt"></i>
+          </div>
+          <span class="font-medium">Connexion</span>
+        </a>
+        <a class="flex items-center justify-center gap-2 mx-4 py-3 bg-white text-[#667eea] font-semibold rounded-xl hover:bg-white/90 transition-all"
+          routerLink="/register">
+          <i class="fas fa-rocket"></i>
+          <span>Commencer gratuitement</span>
+        </a>
+        }
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Spacer to prevent content from going under fixed navbar -->
+<div class="h-18 py-3"></div>

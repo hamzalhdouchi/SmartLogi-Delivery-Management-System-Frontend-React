@@ -1,0 +1,555 @@
+<div class="min-h-screen bg-gray-100">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex justify-center items-center py-20">
+            <div class="animate-spin h-12 w-12 border-4 border-[#667eea] border-t-transparent rounded-full"></div>
+        </div>
+        }
+
+        @if (parcel && !isLoading) {
+        <div>
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+                <div>
+                    <a routerLink="/parcels" class="text-[#667eea] hover:text-[#5a6fd6] mb-2 inline-flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i>Retour à la liste
+                    </a>
+                    <h2 class="text-2xl font-bold text-gray-800">Détails du Colis</h2>
+                </div>
+                @if (isManager()) {
+                <div class="relative">
+                    <button (click)="showStatusDropdown = !showStatusDropdown"
+                        class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-lg hover:shadow-lg transition-all">
+                        <i class="fas fa-edit mr-2"></i>Modifier Statut
+                        <i class="fas fa-chevron-down ml-2 text-sm"></i>
+                    </button>
+
+                    @if (showStatusDropdown) {
+                    <div
+                        class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+                        <div class="py-2">
+                            <button (click)="updateStatus('CREE'); showStatusDropdown = false"
+                                class="w-full px-4 py-3 text-left hover:bg-blue-50 flex items-center gap-3 transition-colors"
+                                [class.bg-blue-50]="parcel.statut === 'CREE'">
+                                <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+                                <span>Créé</span>
+                            </button>
+                            <button (click)="updateStatus('EN_STOCK'); showStatusDropdown = false"
+                                class="w-full px-4 py-3 text-left hover:bg-yellow-50 flex items-center gap-3 transition-colors"
+                                [class.bg-yellow-50]="parcel.statut === 'EN_STOCK'">
+                                <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                                <span>En stock</span>
+                            </button>
+                            <button (click)="updateStatus('COLLECTE'); showStatusDropdown = false"
+                                class="w-full px-4 py-3 text-left hover:bg-indigo-50 flex items-center gap-3 transition-colors"
+                                [class.bg-indigo-50]="parcel.statut === 'COLLECTE'">
+                                <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+                                <span>Collecté</span>
+                            </button>
+                            <button (click)="updateStatus('EN_TRANSIT'); showStatusDropdown = false"
+                                class="w-full px-4 py-3 text-left hover:bg-purple-50 flex items-center gap-3 transition-colors"
+                                [class.bg-purple-50]="parcel.statut === 'EN_TRANSIT'">
+                                <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+                                <span>En transit</span>
+                            </button>
+                            <button (click)="updateStatus('LIVRE'); showStatusDropdown = false"
+                                class="w-full px-4 py-3 text-left hover:bg-green-50 flex items-center gap-3 transition-colors"
+                                [class.bg-green-50]="parcel.statut === 'LIVRE'">
+                                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                                <span>Livré</span>
+                            </button>
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Main Info Card -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h5 class="font-semibold text-gray-800">Informations du colis</h5>
+                        <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium"
+                            [ngClass]="getStatusBadgeClass(parcel.statut)">
+                            {{ getStatusLabel(parcel.statut) }}
+                        </span>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Expéditeur</p>
+                                <p class="font-semibold text-gray-800">{{ parcel.clientExpediteurNom || '-' }}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Destinataire</p>
+                                <p class="font-semibold text-gray-800">{{ parcel.destinataireNom || '-' }}</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <p class="text-sm text-gray-500 mb-1">Description</p>
+                                <p class="text-gray-800 flex items-start">
+                                    <i class="fas fa-box text-[#667eea] mr-2 mt-1"></i>
+                                    {{ parcel.description || 'Aucune description' }}
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Ville de destination</p>
+                                <p class="text-gray-800 flex items-start">
+                                    <i class="fas fa-map-marker-alt text-red-500 mr-2 mt-1"></i>
+                                    {{ parcel.villeDestination || '-' }}
+                                </p>
+                            </div>
+
+                            <!-- Zone Info with Edit Button -->
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Zone</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-gray-800">
+                                        @if (parcel.zoneNom) {
+                                        <span
+                                            class="inline-flex items-center px-2 py-1 bg-purple-100 text-purple-700 rounded-lg text-sm">
+                                            <i class="fas fa-map-marker-alt mr-1"></i>{{ parcel.zoneNom }}
+                                        </span>
+                                        } @else {
+                                        <span class="text-gray-400">Non assignée</span>
+                                        }
+                                    </p>
+                                    @if (isManager() && (parcel.statut === 'CREE' || parcel.statut === 'EN_ATTENTE')) {
+                                    <button (click)="openZoneModal()"
+                                        class="text-purple-600 hover:text-purple-800 text-sm" title="Modifier la zone">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Livreur Info with Edit Button -->
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Livreur</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-gray-800">
+                                        @if (parcel.livreurNom) {
+                                        <span
+                                            class="inline-flex items-center px-2 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-sm">
+                                            <i class="fas fa-user mr-1"></i>{{ parcel.livreurNom }}
+                                        </span>
+                                        } @else {
+                                        <span class="text-gray-400">Non assigné</span>
+                                        }
+                                    </p>
+                                    @if (isManager() && (parcel.statut === 'CREE' || parcel.statut === 'EN_ATTENTE' ||
+                                    parcel.statut === 'EN_COURS')) {
+                                    <button (click)="openLivreurModal()"
+                                        class="text-indigo-600 hover:text-indigo-800 text-sm"
+                                        title="Modifier le livreur">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Poids</p>
+                                <p class="text-gray-800">{{ parcel.poids }} kg</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Priorité</p>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm" [ngClass]="{
+                                        'bg-red-100 text-red-700': parcel.priorite === 'HAUTE',
+                                        'bg-blue-100 text-blue-700': parcel.priorite === 'NORMALE',
+                                        'bg-gray-100 text-gray-600': parcel.priorite === 'BASSE'
+                                    }">
+                                    {{ parcel.priorite }}
+                                </span>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Date de création</p>
+                                <p class="text-gray-800">{{ parcel.dateCreation | date:'dd/MM/yyyy HH:mm' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                    <!-- Actions Card -->
+                    @if (canUpdateStatus()) {
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-100">
+                            <h5 class="font-semibold text-gray-800">Actions rapides</h5>
+                        </div>
+                        <div class="p-6 space-y-3">
+                            <!-- Warning if zone/livreur not assigned -->
+                            @if (!parcel.zoneId || !parcel.livreurId) {
+                            <div class="p-3 bg-orange-50 border border-orange-200 rounded-lg mb-3">
+                                <p class="text-orange-700 text-sm">
+                                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                                    @if (!parcel.zoneId && !parcel.livreurId) {
+                                    Assignez une zone et un livreur pour changer le statut
+                                    } @else if (!parcel.zoneId) {
+                                    Assignez une zone pour changer le statut
+                                    } @else {
+                                    Assignez un livreur pour changer le statut
+                                    }
+                                </p>
+                            </div>
+                            }
+
+                            <!-- CREE status actions -->
+                            @if (parcel.statut === 'CREE') {
+                            <!-- Assign Zone Button -->
+                            @if (!parcel.zoneId) {
+                            <button
+                                class="w-full py-3 px-4 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-all flex items-center justify-center"
+                                (click)="openZoneModal()">
+                                <i class="fas fa-map-marker-alt mr-2"></i>Assigner une zone
+                            </button>
+                            }
+
+                            <!-- Assign Livreur Button -->
+                            @if (parcel.zoneId && !parcel.livreurId) {
+                            <button
+                                class="w-full py-3 px-4 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-all flex items-center justify-center"
+                                (click)="openLivreurModal()">
+                                <i class="fas fa-user-plus mr-2"></i>Assigner un livreur
+                            </button>
+                            }
+
+                            <!-- Pass to EN_STOCK -->
+                            <button [disabled]="!parcel.zoneId || !parcel.livreurId"
+                                class="w-full py-3 px-4 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-yellow-500"
+                                (click)="updateStatus('EN_STOCK')">
+                                <i class="fas fa-warehouse mr-2"></i>Mettre en stock
+                            </button>
+                            }
+
+                            @if (parcel.statut === 'EN_STOCK') {
+                            <button
+                                class="w-full py-3 px-4 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-all flex items-center justify-center"
+                                (click)="updateStatus('COLLECTE')">
+                                <i class="fas fa-box mr-2"></i>Marquer comme collecté
+                            </button>
+                            }
+
+                            @if (parcel.statut === 'COLLECTE') {
+                            <button
+                                class="w-full py-3 px-4 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-all flex items-center justify-center"
+                                (click)="updateStatus('EN_TRANSIT')">
+                                <i class="fas fa-truck mr-2"></i>Mettre en transit
+                            </button>
+                            }
+
+                            @if (parcel.statut === 'EN_TRANSIT') {
+                            <button
+                                class="w-full py-3 px-4 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-all flex items-center justify-center"
+                                (click)="updateStatus('LIVRE')">
+                                <i class="fas fa-check mr-2"></i>Marquer comme livré
+                            </button>
+                            }
+
+                            @if (parcel.statut === 'LIVRE') {
+                            <div class="text-center py-4 text-green-600">
+                                <i class="fas fa-check-circle text-3xl mb-2"></i>
+                                <p class="font-semibold">Livraison terminée!</p>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+
+                    <!-- Assignment Status Card -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-100">
+                            <h5 class="font-semibold text-gray-800">État des assignations</h5>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center"
+                                        [ngClass]="parcel.zoneId ? 'bg-green-100' : 'bg-gray-100'">
+                                        <i class="fas fa-map-marker-alt"
+                                            [ngClass]="parcel.zoneId ? 'text-green-600' : 'text-gray-400'"></i>
+                                    </div>
+                                    <span class="text-gray-700">Zone</span>
+                                </div>
+                                @if (parcel.zoneId) {
+                                <span class="text-green-600 text-sm font-medium">✓ Assignée</span>
+                                } @else {
+                                <span class="text-gray-400 text-sm">En attente</span>
+                                }
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center"
+                                        [ngClass]="parcel.livreurId ? 'bg-green-100' : 'bg-gray-100'">
+                                        <i class="fas fa-user"
+                                            [ngClass]="parcel.livreurId ? 'text-green-600' : 'text-gray-400'"></i>
+                                    </div>
+                                    <span class="text-gray-700">Livreur</span>
+                                </div>
+                                @if (parcel.livreurId) {
+                                <span class="text-green-600 text-sm font-medium">✓ Assigné</span>
+                                } @else {
+                                <span class="text-gray-400 text-sm">En attente</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historique Card -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                            <h5 class="font-semibold text-gray-800">
+                                <i class="fas fa-history mr-2 text-indigo-500"></i>Historique de livraison
+                            </h5>
+                            @if (historique.length > 0) {
+                            <span class="text-xs px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full">
+                                {{ historique.length }} événement(s)
+                            </span>
+                            }
+                        </div>
+                        <div class="p-6">
+                            @if (isLoadingHistorique) {
+                            <div class="flex items-center justify-center py-8">
+                                <div
+                                    class="animate-spin h-8 w-8 border-3 border-indigo-500 border-t-transparent rounded-full">
+                                </div>
+                            </div>
+                            } @else if (historique.length === 0) {
+                            <div class="text-center py-8 text-gray-400">
+                                <i class="fas fa-inbox text-4xl mb-3"></i>
+                                <p>Aucun historique disponible</p>
+                            </div>
+                            } @else {
+                            <div class="relative">
+                                <!-- Timeline line -->
+                                <div
+                                    class="absolute left-4 top-0 bottom-0 w-0.5 bg-gradient-to-b from-indigo-500 via-purple-500 to-gray-200">
+                                </div>
+
+                                <!-- Timeline items -->
+                                <div class="space-y-6">
+                                    @for (item of historique; track item.id; let i = $index; let first = $first) {
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <!-- Icon circle -->
+                                        <div class="absolute left-0 w-8 h-8 rounded-full flex items-center justify-center shadow-md border-2 border-white"
+                                            [ngClass]="getStatusColor(item.statut)">
+                                            <i class="fas text-white text-xs"
+                                                [ngClass]="getStatusIcon(item.statut)"></i>
+                                        </div>
+
+                                        <!-- Content card -->
+                                        <div
+                                            class="flex-1 bg-gradient-to-r from-gray-50 to-white p-4 rounded-xl border border-gray-100 hover:shadow-md transition-all">
+                                            <div class="flex items-start justify-between mb-2">
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
+                                                    [ngClass]="getStatusBadgeClass(item.statut)">
+                                                    {{ getStatusLabel(item.statut) }}
+                                                </span>
+                                                <span class="text-xs text-gray-400">
+                                                    {{ item.dateChangement | date:'dd/MM/yyyy HH:mm' }}
+                                                </span>
+                                            </div>
+                                            @if (item.commentaire) {
+                                            <p class="text-sm text-gray-600 mt-2">
+                                                <i class="fas fa-comment-alt mr-1 text-gray-400"></i>
+                                                {{ item.commentaire }}
+                                            </p>
+                                            }
+                                        </div>
+                                    </div>
+                                    }
+                                </div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Products Card -->
+                    @if (parcel.produits && parcel.produits.length > 0) {
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b border-gray-100">
+                            <h5 class="font-semibold text-gray-800">
+                                <i class="fas fa-cubes mr-2 text-indigo-500"></i>Produits ({{ parcel.produits.length }})
+                            </h5>
+                        </div>
+                        <div class="p-4 space-y-2">
+                            @for (produit of parcel.produits; track produit.id || $index) {
+                            <div
+                                class="p-3 bg-gradient-to-r from-gray-50 to-white rounded-lg border border-gray-100 flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-box text-indigo-600"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-800 block">
+                                            {{ produit.nom || produit.libelle || produit.produitNom ||
+                                            produit.description || 'Produit #' + ($index + 1) }}
+                                        </span>
+                                        @if (produit.categorie) {
+                                        <span class="text-xs text-gray-500">{{ produit.categorie }}</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-semibold text-indigo-600">{{ produit.quantite|| 0
+                                        }} Quantite</span>
+                                    @if (produit.prix || produit.prixUnitaire) {
+                                    <span class="block text-s text-gray-500">{{ produit.prix || produit.prixUnitaire }}
+                                        MAD</span>
+                                    }
+                                </div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+<!-- Zone Assignment Modal -->
+@if (showZoneModal) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        <div
+            class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-purple-500 to-purple-600">
+            <h3 class="text-lg font-semibold text-white">
+                <i class="fas fa-map-marker-alt mr-2"></i>Assigner une zone
+            </h3>
+            <button (click)="closeZoneModal()" class="text-white/80 hover:text-white transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <div class="p-6">
+            @if (isLoadingZones) {
+            <div class="flex items-center justify-center py-8">
+                <div class="animate-spin h-8 w-8 border-3 border-purple-500 border-t-transparent rounded-full"></div>
+            </div>
+            } @else {
+            <label class="block text-sm font-semibold text-gray-700 mb-3">Sélectionner une zone</label>
+            <select [(ngModel)]="selectedZoneId"
+                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all">
+                <option value="">-- Choisir une zone --</option>
+                @for (zone of zones; track zone.id) {
+                <option [value]="zone.id">{{ zone.nom }} ({{ zone.codePostal }})</option>
+                }
+            </select>
+
+            @if (parcel.livreurId && selectedZoneId && parcel.livreurZoneId !== selectedZoneId) {
+            <div class="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                <p class="text-orange-700 text-sm">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    Le livreur actuel sera désassigné car il n'appartient pas à cette zone.
+                </p>
+            </div>
+            }
+            }
+        </div>
+
+        <div class="px-6 py-4 border-t border-gray-100 flex gap-3">
+            <button (click)="assignZone()" [disabled]="!selectedZoneId || isAssigningZone"
+                class="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+                @if (isAssigningZone) {
+                <div class="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                Assignation...
+                } @else {
+                <i class="fas fa-check mr-2"></i>Assigner
+                }
+            </button>
+            <button (click)="closeZoneModal()"
+                class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all">
+                Annuler
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+<!-- Livreur Assignment Modal -->
+@if (showLivreurModal) {
+<div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+        <div
+            class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-indigo-500 to-indigo-600">
+            <h3 class="text-lg font-semibold text-white">
+                <i class="fas fa-user-plus mr-2"></i>Assigner un livreur
+            </h3>
+            <button (click)="closeLivreurModal()" class="text-white/80 hover:text-white transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <div class="p-6">
+            @if (isLoadingLivreurs) {
+            <div class="flex items-center justify-center py-8">
+                <div class="animate-spin h-8 w-8 border-3 border-indigo-500 border-t-transparent rounded-full"></div>
+            </div>
+            } @else if (livreurs.length === 0) {
+            <div class="text-center py-8">
+                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-users-slash text-2xl text-gray-400"></i>
+                </div>
+                <p class="text-gray-700 font-medium mb-2">Aucun livreur disponible</p>
+                <p class="text-gray-500 text-sm">Aucun livreur trouvé.</p>
+            </div>
+            } @else {
+            <label class="block text-sm font-semibold text-gray-700 mb-3">
+                @if (parcel.zoneId) {
+                Livreurs disponibles dans "{{ parcel.zoneNom }}"
+                } @else {
+                Tous les livreurs disponibles
+                }
+            </label>
+            <select [(ngModel)]="selectedLivreurId" (ngModelChange)="onLivreurChange()"
+                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                <option value="">-- Choisir un livreur --</option>
+                @for (livreur of livreurs; track livreur.id) {
+                <option [value]="livreur.id">{{ livreur.nom }} {{ livreur.prenom }} @if(livreur.zoneNom) { ({{
+                    livreur.zoneNom }}) }</option>
+                }
+            </select>
+
+            @if (selectedLivreur) {
+            <div class="mt-4 p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
+                <p class="text-indigo-700 text-sm font-medium mb-1">{{ selectedLivreur.nom }} {{ selectedLivreur.prenom
+                    }}</p>
+                <p class="text-indigo-600 text-xs">
+                    <i class="fas fa-phone mr-1"></i>{{ selectedLivreur.telephone || 'N/A' }}
+                </p>
+                @if (selectedLivreur.zoneNom && selectedLivreur.zoneId !== parcel.zoneId) {
+                <p class="text-orange-600 text-xs mt-1">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>Zone: {{ selectedLivreur.zoneNom }}
+                </p>
+                }
+            </div>
+            }
+            }
+        </div>
+
+        @if (livreurs.length > 0) {
+        <div class="px-6 py-4 border-t border-gray-100 flex gap-3">
+            <button (click)="assignLivreur()" [disabled]="!selectedLivreurId || isAssigningLivreur"
+                class="flex-1 py-3 px-4 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+                @if (isAssigningLivreur) {
+                <div class="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                Assignation...
+                } @else {
+                <i class="fas fa-check mr-2"></i>Assigner
+                }
+            </button>
+            <button (click)="closeLivreurModal()"
+                class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all">
+                Annuler
+            </button>
+        </div>
+        }
+    </div>
+</div>
+}

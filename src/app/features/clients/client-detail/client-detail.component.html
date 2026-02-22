@@ -1,0 +1,177 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <a routerLink="/clients"
+                class="inline-flex items-center text-gray-500 hover:text-[#667eea] mb-4 transition-all">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Retour à la liste
+            </a>
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                Détails du Client
+            </h1>
+        </div>
+
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex items-center justify-center py-20">
+            <div class="text-center">
+                <div
+                    class="animate-spin h-12 w-12 border-4 border-[#667eea] border-t-transparent rounded-full mx-auto mb-4">
+                </div>
+                <p class="text-gray-500">Chargement...</p>
+            </div>
+        </div>
+        }
+
+        <!-- Client Details -->
+        @if (!isLoading && client) {
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
+            <!-- Profile Header -->
+            <div class="bg-gradient-to-r from-[#667eea] to-[#764ba2] px-8 py-10">
+                <div class="flex items-center gap-6">
+                    <div
+                        class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center text-white text-3xl font-bold">
+                        {{ (client.nom?.charAt(0) || '') + (client.prenom?.charAt(0) || '') }}
+                    </div>
+                    <div class="text-white">
+                        <h2 class="text-2xl font-bold">{{ client.nom }} {{ client.prenom }}</h2>
+                        <p class="text-white/80 mt-1">{{ client.email }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- ID -->
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                                <i class="fas fa-fingerprint text-purple-600"></i>
+                            </div>
+                            <span class="text-sm text-gray-500">Identifiant</span>
+                        </div>
+                        <p class="text-gray-800 font-mono text-sm">{{ client.id }}</p>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                                <i class="fas fa-envelope text-blue-600"></i>
+                            </div>
+                            <span class="text-sm text-gray-500">Email</span>
+                        </div>
+                        <a [href]="'mailto:' + client.email" class="text-[#667eea] hover:underline font-medium">
+                            {{ client.email }}
+                        </a>
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                                <i class="fas fa-phone text-green-600"></i>
+                            </div>
+                            <span class="text-sm text-gray-500">Téléphone</span>
+                        </div>
+                        @if (client.telephone) {
+                        <a [href]="'tel:' + client.telephone" class="text-gray-800 font-medium hover:text-[#667eea]">
+                            {{ client.telephone }}
+                        </a>
+                        } @else {
+                        <span class="text-gray-400">Non renseigné</span>
+                        }
+                    </div>
+
+                    <!-- Adresse -->
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
+                                <i class="fas fa-map-marker-alt text-amber-600"></i>
+                            </div>
+                            <span class="text-sm text-gray-500">Adresse</span>
+                        </div>
+                        @if (client.adresse) {
+                        <p class="text-gray-800 font-medium">{{ client.adresse }}</p>
+                        } @else {
+                        <span class="text-gray-400">Non renseignée</span>
+                        }
+                    </div>
+
+                    <!-- Date Création -->
+                    @if (client.dateCreation) {
+                    <div class="bg-gray-50 rounded-xl p-4 md:col-span-2">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
+                                <i class="fas fa-calendar text-indigo-600"></i>
+                            </div>
+                            <span class="text-sm text-gray-500">Date de création</span>
+                        </div>
+                        <p class="text-gray-800 font-medium">{{ client.dateCreation | date:'dd/MM/yyyy HH:mm' }}</p>
+                    </div>
+                    }
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-4 mt-8 pt-6 border-t border-gray-100">
+                    <button (click)="editClient()"
+                        class="flex-1 px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-edit"></i>
+                        Modifier
+                    </button>
+                    <button (click)="confirmDelete()"
+                        class="px-6 py-3 border border-red-200 text-red-600 font-semibold rounded-xl hover:bg-red-50 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-trash"></i>
+                        Supprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- Not Found -->
+        @if (!isLoading && !client) {
+        <div class="bg-white rounded-2xl shadow-lg p-12 text-center border border-gray-100">
+            <div class="w-24 h-24 mx-auto mb-6 bg-red-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-user-slash text-5xl text-red-500"></i>
+            </div>
+            <h4 class="text-2xl font-bold text-gray-800 mb-3">Client non trouvé</h4>
+            <p class="text-gray-500 mb-6">Le client demandé n'existe pas ou a été supprimé.</p>
+            <a routerLink="/clients"
+                class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:opacity-90 transition-all">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Retour à la liste
+            </a>
+        </div>
+        }
+    </div>
+
+    <!-- Delete Modal -->
+    @if (showDeleteModal) {
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Confirmer la suppression</h3>
+                <p class="text-gray-500 mb-6">
+                    Êtes-vous sûr de vouloir supprimer ce client ? Cette action est irréversible.
+                </p>
+                <div class="flex gap-4">
+                    <button (click)="cancelDelete()"
+                        class="flex-1 px-4 py-3 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-all font-semibold">
+                        Annuler
+                    </button>
+                    <button (click)="deleteClient()"
+                        class="flex-1 px-4 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all font-semibold">
+                        Supprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

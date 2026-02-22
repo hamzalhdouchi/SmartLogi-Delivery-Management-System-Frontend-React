@@ -1,0 +1,31 @@
+/*.card {*/
+/*    border: none;*/
+/*    border-radius: 12px;*/
+/*}*/
+
+/*.form-control:focus,*/
+/*.form-select:focus {*/
+/*    border-color: #667eea;*/
+/*    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);*/
+/*}*/
+
+/*.btn-primary {*/
+/*    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);*/
+/*    border: none;*/
+/*}*/
+
+/*.btn-primary:hover {*/
+/*    background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);*/
+/*}*/
+
+/*.text-primary {*/
+/*    color: #667eea !important;*/
+/*}*/
+
+/*h5 {*/
+/*    font-weight: 600;*/
+/*}*/
+
+/*.bg-light {*/
+/*    background-color: #f8f9fa !important;*/
+/*}*/

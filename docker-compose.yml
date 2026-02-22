@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: .
+    ports:
+      - "80:80"
+    restart: always
+    container_name: sdms-frontend
+    networks:
+      - sdms-network
+
+networks:
+  sdms-network:
+    driver: bridge

@@ -1,0 +1,86 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <a routerLink="/zones"
+                class="inline-flex items-center text-gray-500 hover:text-[#667eea] transition-colors mb-4">
+                <i class="fas fa-arrow-left mr-2"></i>Retour aux zones
+            </a>
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                {{ isEditMode ? 'Modifier la Zone' : 'Nouvelle Zone' }}
+            </h2>
+            <p class="text-gray-500 mt-1">
+                {{ isEditMode ? 'Modifiez les informations de la zone' : 'Ajoutez une nouvelle zone de livraison' }}
+            </p>
+        </div>
+
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex items-center justify-center h-64">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#667eea] border-t-transparent"></div>
+        </div>
+        }
+
+        <!-- Form -->
+        @if (!isLoading) {
+        <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+            <form [formGroup]="zoneForm" (ngSubmit)="onSubmit()">
+
+                <!-- Nom -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-map-marker-alt mr-2 text-purple-500"></i>Nom de la zone *
+                    </label>
+                    <input type="text" formControlName="nom"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                        [class.border-red-500]="f['nom'].invalid && f['nom'].touched"
+                        placeholder="Ex: Casablanca Centre">
+                    @if (f['nom'].invalid && f['nom'].touched) {
+                    <p class="mt-2 text-sm text-red-500">
+                        @if (f['nom'].errors?.['required']) { Le nom est obligatoire }
+                        @else if (f['nom'].errors?.['maxlength']) { Le nom ne doit pas dépasser 100 caractères }
+                    </p>
+                    }
+                </div>
+
+                <!-- Code Postal -->
+                <div class="mb-8">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-hashtag mr-2 text-indigo-500"></i>Code Postal *
+                    </label>
+                    <input type="text" formControlName="codePostal"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                        [class.border-red-500]="f['codePostal'].invalid && f['codePostal'].touched"
+                        placeholder="Ex: 20000">
+                    @if (f['codePostal'].invalid && f['codePostal'].touched) {
+                    <p class="mt-2 text-sm text-red-500">
+                        @if (f['codePostal'].errors?.['required']) { Le code postal est obligatoire }
+                        @else if (f['codePostal'].errors?.['maxlength']) { Le code postal ne doit pas dépasser 10
+                        caractères }
+                    </p>
+                    }
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="submit" [disabled]="isSaving"
+                        class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                        @if (isSaving) {
+                        <div class="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent mr-2">
+                        </div>
+                        Enregistrement...
+                        } @else {
+                        <i class="fas fa-save mr-2"></i>
+                        {{ isEditMode ? 'Mettre à jour' : 'Créer la zone' }}
+                        }
+                    </button>
+                    <button type="button" (click)="cancel()"
+                        class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all duration-300">
+                        <i class="fas fa-times mr-2"></i>Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+        }
+    </div>
+</div>

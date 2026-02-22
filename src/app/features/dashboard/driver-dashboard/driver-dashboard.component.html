@@ -1,0 +1,262 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+            <div>
+                <h2
+                    class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                    Mes Livraisons
+                </h2>
+                <p class="text-gray-500 mt-1">{{ filteredParcels.length }} colis assignés</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div
+                class="bg-gradient-to-br from-[#667eea] to-[#764ba2] rounded-xl p-5 text-white shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white/80 text-sm mb-1">Total</p>
+                        <h3 class="text-3xl font-bold">{{ assignedParcels.length }}</h3>
+                    </div>
+                    <i class="fas fa-box text-3xl text-white/50"></i>
+                </div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-cyan-400 to-cyan-500 rounded-xl p-5 text-white shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white/80 text-sm mb-1">En cours</p>
+                        <h3 class="text-3xl font-bold">{{ getCountByStatus('IN_TRANSIT') + getCountByStatus('COLLECTED')
+                            }}</h3>
+                    </div>
+                    <i class="fas fa-truck text-3xl text-white/50"></i>
+                </div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-amber-400 to-amber-500 rounded-xl p-5 text-gray-800 shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-700 text-sm mb-1">En livraison</p>
+                        <h3 class="text-3xl font-bold">{{ getCountByStatus('OUT_FOR_DELIVERY') }}</h3>
+                    </div>
+                    <i class="fas fa-shipping-fast text-3xl text-gray-700/50"></i>
+                </div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-emerald-400 to-emerald-500 rounded-xl p-5 text-white shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white/80 text-sm mb-1">Livrés</p>
+                        <h3 class="text-3xl font-bold">{{ getCountByStatus('DELIVERED') }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle text-3xl text-white/50"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-2xl shadow-md p-6 mb-8 border border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Filtrer par statut</label>
+                    <select
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all bg-white"
+                        [(ngModel)]="statusFilter" (change)="applyFilters()">
+                        <option value="">Tous les statuts</option>
+                        @for (status of statusOptions; track status) {
+                        <option [value]="status">{{ getStatusLabel(status) }}</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Filtrer par priorité</label>
+                    <select
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all bg-white"
+                        [(ngModel)]="priorityFilter" (change)="applyFilters()">
+                        <option value="">Toutes les priorités</option>
+                        @for (priority of priorityOptions; track priority) {
+                        <option [value]="priority">{{ priority }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button
+                        class="w-full px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all flex items-center justify-center font-semibold"
+                        (click)="statusFilter=''; priorityFilter=''; applyFilters()">
+                        <i class="fas fa-times mr-2"></i>Réinitialiser
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parcels List -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            @for (parcel of filteredParcels; track parcel.id) {
+            <div
+                class="bg-white rounded-2xl shadow-md overflow-hidden hover:-translate-y-1 hover:shadow-xl transition-all border border-gray-100">
+                <!-- Card Header -->
+                <div
+                    class="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-100 flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold"
+                            [ngClass]="getStatusBadgeClass(parcel.statut)">
+                            {{ getStatusLabel(parcel.statut) }}
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold"
+                            [ngClass]="getPriorityBadgeClass(parcel.priorite)">
+                            {{ parcel.priorite }}
+                        </span>
+                    </div>
+                    <span class="text-sm text-gray-500 font-mono">{{ parcel.numeroSuivi }}</span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-6">
+                    <!-- Description -->
+                    @if (parcel.description) {
+                    <p class="text-gray-800 font-semibold mb-4">{{ parcel.description }}</p>
+                    }
+
+                    <!-- Recipient Info Section -->
+                    <div
+                        class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-4 mb-4 border border-purple-100">
+                        <h4 class="text-sm font-bold text-purple-700 mb-3 flex items-center">
+                            <i class="fas fa-user-circle mr-2"></i>Informations Destinataire
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-user text-purple-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Nom</p>
+                                    <p class="text-sm font-semibold text-gray-800">{{ parcel.destinataireNom || 'Non
+                                        renseigné' }}</p>
+                                </div>
+                            </div>
+                            @if (parcel.destinataireTelephone) {
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-phone text-green-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Téléphone</p>
+                                    <a [href]="'tel:' + parcel.destinataireTelephone"
+                                        class="text-sm font-semibold text-[#667eea] hover:underline">
+                                        {{ parcel.destinataireTelephone }}
+                                    </a>
+                                </div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Delivery Info -->
+                    <div class="space-y-3">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center mr-3 mt-0.5">
+                                <i class="fas fa-map-marker-alt text-red-600 text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-xs text-gray-500">Adresse de livraison</p>
+                                <p class="text-sm font-medium text-gray-800">{{ parcel.villeDestination ||
+                                    parcel.adresseDestination || 'Non renseigné' }}</p>
+                            </div>
+                        </div>
+                        @if (parcel.zoneNom) {
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-map text-blue-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500">Zone</p>
+                                <p class="text-sm font-medium text-gray-800">{{ parcel.zoneNom }}</p>
+                            </div>
+                        </div>
+                        }
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-weight text-amber-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500">Poids</p>
+                                <p class="text-sm font-medium text-gray-800">{{ parcel.poids }} kg</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Footer - Quick Actions -->
+                <div class="px-6 py-4 bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-100">
+                    <div class="flex flex-wrap gap-2">
+                        @if (parcel.statut === 'EN_ATTENTE' || parcel.statut === 'CREE') {
+                        <button
+                            class="flex-1 py-2.5 px-4 bg-cyan-500 text-white text-sm rounded-xl hover:bg-cyan-600 transition-all flex items-center justify-center font-semibold shadow-sm"
+                            (click)="quickStatusUpdate(parcel.id!, 'EN_COURS')">
+                            <i class="fas fa-box mr-2"></i>Prendre en charge
+                        </button>
+                        }
+                        @if (parcel.statut === 'EN_COURS') {
+                        <button
+                            class="flex-1 py-2.5 px-4 bg-[#667eea] text-white text-sm rounded-xl hover:bg-[#5a6fd6] transition-all flex items-center justify-center font-semibold shadow-sm"
+                            (click)="quickStatusUpdate(parcel.id!, 'EN_TRANSIT')">
+                            <i class="fas fa-truck mr-2"></i>En Transit
+                        </button>
+                        }
+                        @if (parcel.statut === 'EN_TRANSIT') {
+                        <button
+                            class="flex-1 py-2.5 px-4 bg-emerald-500 text-white text-sm rounded-xl hover:bg-emerald-600 transition-all flex items-center justify-center font-semibold shadow-sm"
+                            (click)="quickStatusUpdate(parcel.id!, 'LIVRE')">
+                            <i class="fas fa-check mr-2"></i>Livré
+                        </button>
+                        <button
+                            class="py-2.5 px-4 bg-red-500 text-white text-sm rounded-xl hover:bg-red-600 transition-all flex items-center justify-center font-semibold shadow-sm"
+                            (click)="quickStatusUpdate(parcel.id!, 'ANNULE')">
+                            <i class="fas fa-times mr-2"></i>Échec
+                        </button>
+                        }
+                        @if (parcel.statut === 'LIVRE' || parcel.statut === 'ANNULE' || parcel.statut === 'RETOURNE') {
+                        <div
+                            class="flex-1 py-2.5 px-4 bg-gray-200 text-gray-600 text-sm rounded-xl text-center font-semibold">
+                            @if (parcel.statut === 'LIVRE') {
+                            <i class="fas fa-check-circle mr-2 text-emerald-500"></i>Livraison terminée
+                            } @else {
+                            <i class="fas fa-times-circle mr-2 text-red-500"></i>Livraison terminée
+                            }
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            }
+
+            @if (filteredParcels.length === 0) {
+            <div class="col-span-full">
+                <div class="bg-white rounded-2xl shadow-lg p-12 text-center border border-gray-100">
+                    <div
+                        class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 rounded-full flex items-center justify-center">
+                        <i class="fas fa-inbox text-5xl text-purple-600"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-gray-800 mb-3">Aucun colis trouvé</h4>
+                    <p class="text-gray-500 max-w-md mx-auto">
+                        @if (statusFilter || priorityFilter) {
+                        Modifiez vos filtres pour voir plus de colis
+                        } @else {
+                        Vous n'avez pas encore de colis assignés. Attendez de nouvelles assignations.
+                        }
+                    </p>
+                    @if (statusFilter || priorityFilter) {
+                    <button
+                        class="mt-6 inline-flex items-center px-6 py-3 border-2 border-[#667eea] text-[#667eea] font-semibold rounded-xl hover:bg-[#667eea] hover:text-white transition-all"
+                        (click)="statusFilter=''; priorityFilter=''; applyFilters()">
+                        <i class="fas fa-times mr-2"></i>Réinitialiser les filtres
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>

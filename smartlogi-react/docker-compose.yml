@@ -1,0 +1,13 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Default API URL available to the browser.
+        # If running locally, this should be http://localhost:8080/api (assuming backend is exposed there)
+        - VITE_API_URL=http://localhost:8080/api
+    ports:
+      - "3000:80"
+    restart: always
+    container_name: smartlogi-frontend

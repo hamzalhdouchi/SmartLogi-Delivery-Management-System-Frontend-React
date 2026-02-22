@@ -1,0 +1,6 @@
+export enum Role {
+    MANAGER = 'ROLE_MANAGER',
+    DRIVER = 'ROLE_LIVREUR',
+    CLIENT = 'ROLE_CLIENT',
+    RECIPIENT = 'ROLE_DESTINATAIRE'
+}

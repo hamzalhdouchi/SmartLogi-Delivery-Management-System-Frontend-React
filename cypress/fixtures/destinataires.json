@@ -1,0 +1,16 @@
+{
+    "content": [
+        {
+            "id": 1,
+            "nom": "Dupont",
+            "prenom": "Jean",
+            "email": "jean.dupont@test.com",
+            "telephone": "0612345678",
+            "adresse": "123 Rue de la Paix"
+        }
+    ],
+    "totalElements": 1,
+    "totalPages": 1,
+    "size": 10,
+    "number": 0
+}

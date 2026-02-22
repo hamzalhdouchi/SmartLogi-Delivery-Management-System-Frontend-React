@@ -1,0 +1,134 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-3xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex items-center gap-4 mb-8">
+            <button
+                class="inline-flex items-center justify-center w-10 h-10 border-2 border-gray-300 text-gray-600 rounded-xl hover:bg-gray-100 transition-all"
+                (click)="cancel()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div>
+                <h2
+                    class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                    Modifier le Livreur
+                </h2>
+                <p class="text-gray-500 mt-1">Mettre à jour les informations du livreur</p>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex items-center justify-center h-64">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#667eea] border-t-transparent"></div>
+        </div>
+        }
+
+        <!-- Form -->
+        @if (!isLoading) {
+        <div class="bg-white rounded-2xl shadow-md p-8 border border-gray-100">
+            <form [formGroup]="livreurForm" (ngSubmit)="onSubmit()">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Prénom -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-user mr-2 text-[#667eea]"></i>Prénom *
+                        </label>
+                        <input type="text" formControlName="prenom"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                            [class.border-red-500]="f['prenom'].invalid && f['prenom'].touched"
+                            placeholder="Prénom du livreur">
+                        @if (f['prenom'].invalid && f['prenom'].touched) {
+                        <p class="text-red-500 text-sm mt-1">
+                            @if (f['prenom'].errors?.['required']) {
+                            Le prénom est requis
+                            }
+                            @if (f['prenom'].errors?.['maxlength']) {
+                            Maximum 100 caractères
+                            }
+                        </p>
+                        }
+                    </div>
+
+                    <!-- Nom -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-user mr-2 text-[#667eea]"></i>Nom *
+                        </label>
+                        <input type="text" formControlName="nom"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                            [class.border-red-500]="f['nom'].invalid && f['nom'].touched" placeholder="Nom du livreur">
+                        @if (f['nom'].invalid && f['nom'].touched) {
+                        <p class="text-red-500 text-sm mt-1">
+                            @if (f['nom'].errors?.['required']) {
+                            Le nom est requis
+                            }
+                            @if (f['nom'].errors?.['maxlength']) {
+                            Maximum 100 caractères
+                            }
+                        </p>
+                        }
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-phone mr-2 text-[#667eea]"></i>Téléphone
+                        </label>
+                        <input type="text" formControlName="telephone"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                            placeholder="Numéro de téléphone">
+                        @if (f['telephone'].errors?.['maxlength'] && f['telephone'].touched) {
+                        <p class="text-red-500 text-sm mt-1">Maximum 20 caractères</p>
+                        }
+                    </div>
+
+                    <!-- Véhicule -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-car mr-2 text-[#667eea]"></i>Véhicule
+                        </label>
+                        <input type="text" formControlName="vehicule"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                            placeholder="Type de véhicule (ex: Moto, Voiture)">
+                        @if (f['vehicule'].errors?.['maxlength'] && f['vehicule'].touched) {
+                        <p class="text-red-500 text-sm mt-1">Maximum 50 caractères</p>
+                        }
+                    </div>
+
+                    <!-- Zone -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-map-marker-alt mr-2 text-[#667eea]"></i>Zone de livraison
+                        </label>
+                        <select formControlName="zoneId"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all bg-white">
+                            <option value="">Aucune zone assignée</option>
+                            @for (zone of zones; track zone.id) {
+                            <option [value]="zone.id">{{ zone.nom }} ({{ zone.codePostal }})</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex justify-end gap-4 mt-8 pt-6 border-t border-gray-100">
+                    <button type="button"
+                        class="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-100 transition-all font-semibold"
+                        (click)="cancel()">
+                        Annuler
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl hover:opacity-90 transition-all font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                        [disabled]="isSaving">
+                        @if (isSaving) {
+                        <span
+                            class="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent mr-2"></span>
+                        }
+                        <i class="fas fa-save mr-2"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+        }
+    </div>
+</div>

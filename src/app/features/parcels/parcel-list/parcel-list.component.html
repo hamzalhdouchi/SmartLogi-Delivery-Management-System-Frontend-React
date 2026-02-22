@@ -1,0 +1,172 @@
+<div class="min-h-screen bg-gray-100">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header - Removed Nouveau Colis button (only clients can create) -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Gestion des Colis</h2>
+                <p class="text-gray-500">{{ totalElements }} colis au total</p>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Recherche</label>
+                    <input type="text"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#667eea] focus:border-transparent outline-none transition-all"
+                        placeholder="N° suivi, destinataire..." [(ngModel)]="filters.search"
+                        (ngModelChange)="applyFilters()">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Statut</label>
+                    <select
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#667eea] focus:border-transparent outline-none transition-all bg-white"
+                        [(ngModel)]="filters.status" (change)="applyFilters()">
+                        <option value="">Tous</option>
+                        <option value="CREE">Créé</option>
+                        <option value="EN_ATTENTE">En attente</option>
+                        <option value="EN_COURS">En cours</option>
+                        <option value="EN_TRANSIT">En transit</option>
+                        <option value="LIVRE">Livré</option>
+                        <option value="ANNULE">Annulé</option>
+                        <option value="RETOURNE">Retourné</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Priorité</label>
+                    <select
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#667eea] focus:border-transparent outline-none transition-all bg-white"
+                        [(ngModel)]="filters.priority" (change)="applyFilters()">
+                        <option value="">Toutes</option>
+                        <option value="HAUTE">Haute</option>
+                        <option value="NORMALE">Normale</option>
+                        <option value="BASSE">Basse</option>
+                    </select>
+                </div>
+                <div class="flex items-end gap-2">
+                    <button
+                        class="flex-1 px-4 py-3 bg-[#667eea] text-white rounded-lg hover:bg-[#5a6fd6] transition-all flex items-center justify-center"
+                        (click)="applyFilters()">
+                        <i class="fas fa-search mr-2"></i>Rechercher
+                    </button>
+                    <button
+                        class="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all"
+                        (click)="resetFilters()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Description</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Destinataire</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Destination</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Statut</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Priorité</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Poids</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Date</th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @for (parcel of parcels$ | async; track parcel.id) {
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <a [routerLink]="['/parcels', parcel.id]"
+                                    class="text-[#667eea] hover:text-[#5a6fd6] font-semibold">
+                                    {{ parcel.description || 'Sans description' }}
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 text-gray-700">{{ parcel.destinataireNom || '-' }}</td>
+                            <td class="px-6 py-4 text-gray-500 max-w-[200px] truncate">{{ parcel.villeDestination || '-'
+                                }}</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                    [ngClass]="getStatusBadgeClass(parcel.statut)">
+                                    {{ getStatusLabel(parcel.statut) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                    [ngClass]="getPriorityBadgeClass(parcel.priorite)">
+                                    {{ parcel.priorite }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-600">{{ parcel.poids }} kg</td>
+                            <td class="px-6 py-4 text-gray-500">{{ parcel.dateCreation | date:'dd/MM/yyyy' }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <a [routerLink]="['/parcels', parcel.id]"
+                                        class="inline-flex items-center px-3 py-1.5 border border-[#667eea] text-[#667eea] rounded-lg hover:bg-[#667eea] hover:text-white transition-all"
+                                        title="Voir Détails">
+                                        <i class="fas fa-eye mr-2"></i>
+                                        Voir Détails
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        @if ((parcels$ | async)?.length === 0) {
+                        <tr>
+                            <td colspan="8" class="px-6 py-16 text-center text-gray-400">
+                                <i class="fas fa-inbox text-5xl mb-4 block"></i>
+                                Aucun colis trouvé
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (totalPages > 1) {
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <nav class="flex justify-center">
+                    <div class="flex items-center gap-1">
+                        <button
+                            class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            [disabled]="currentPage === 0" (click)="onPageChange(currentPage - 1)">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        @for (page of pages; track page) {
+                        <button class="w-10 h-10 rounded-lg transition-all"
+                            [class]="page === currentPage ? 'bg-[#667eea] text-white' : 'border border-gray-300 hover:bg-gray-100'"
+                            (click)="onPageChange(page)">
+                            {{ page + 1 }}
+                        </button>
+                        }
+                        <button
+                            class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            [disabled]="currentPage === totalPages - 1" (click)="onPageChange(currentPage + 1)">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,127 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <button (click)="goBack()"
+                class="inline-flex items-center text-gray-500 hover:text-[#667eea] transition-colors mb-4">
+                <i class="fas fa-arrow-left mr-2"></i>Retour aux zones
+            </button>
+        </div>
+
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex items-center justify-center h-64">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#667eea] border-t-transparent"></div>
+        </div>
+        }
+
+        <!-- Zone Details -->
+        @if (!isLoading && zone) {
+        <!-- Zone Header Card -->
+        <div class="bg-white rounded-2xl shadow-lg p-8 mb-6 border border-gray-100">
+            <div class="flex flex-col sm:flex-row justify-between items-start gap-6">
+                <div class="flex items-start gap-6">
+                    <div
+                        class="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-map-marker-alt text-3xl text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2">{{ zone.nom }}</h2>
+                        <div class="flex items-center gap-4 text-gray-500">
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-semibold">
+                                <i class="fas fa-hashtag mr-1"></i>{{ zone.codePostal }}
+                            </span>
+                            @if (zone.dateCreation) {
+                            <span class="text-sm">
+                                <i class="fas fa-calendar-alt mr-1"></i>
+                                Créée le {{ zone.dateCreation | date:'dd/MM/yyyy' }}
+                            </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <button (click)="editZone()"
+                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md">
+                    <i class="fas fa-edit mr-2"></i>Modifier
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Livreurs Count -->
+            <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-orange-100 flex items-center justify-center">
+                        <i class="fas fa-truck text-2xl text-orange-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold text-gray-800">{{ zone.nombreLivreurs || 0 }}</p>
+                        <p class="text-gray-500">Livreurs assignés</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colis Count -->
+            <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center">
+                        <i class="fas fa-box text-2xl text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-3xl font-bold text-gray-800">{{ zone.nombreColis || 0 }}</p>
+                        <p class="text-gray-500">Colis dans la zone</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Livreurs List -->
+        @if (zone.livreurs && zone.livreurs.length > 0) {
+        <div class="bg-white rounded-2xl shadow-md p-6 mb-6 border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-truck mr-2 text-orange-500"></i>Livreurs
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @for (livreur of zone.livreurs; track livreur.id) {
+                <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                    <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                        <i class="fas fa-user text-orange-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800">{{ livreur.nom }} {{ livreur.prenom }}</p>
+                        <p class="text-sm text-gray-500">{{ livreur.telephone || 'N/A' }}</p>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Colis List -->
+        @if (zone.colis && zone.colis.length > 0) {
+        <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-box mr-2 text-blue-500"></i>Colis récents
+            </h3>
+            <div class="space-y-3">
+                @for (colis of zone.colis.slice(0, 5); track colis.id) {
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-box text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">{{ colis.description || 'Colis #' + colis.id }}</p>
+                            <p class="text-sm text-gray-500">{{ colis.statut }}</p>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+        }
+        }
+    </div>
+</div>

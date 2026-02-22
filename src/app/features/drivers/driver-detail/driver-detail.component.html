@@ -1,0 +1,189 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex items-center justify-center h-64">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#667eea] border-t-transparent"></div>
+        </div>
+        }
+
+        @if (!isLoading && livreur) {
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+            <div class="flex items-center gap-4">
+                <button
+                    class="inline-flex items-center justify-center w-10 h-10 border-2 border-gray-300 text-gray-600 rounded-xl hover:bg-gray-100 transition-all"
+                    (click)="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#667eea] to-[#764ba2] flex items-center justify-center text-white text-2xl font-bold">
+                        {{ livreur.prenom?.charAt(0) }}{{ livreur.nom?.charAt(0) }}
+                    </div>
+                    <div>
+                        <h2
+                            class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                            {{ livreur.prenom }} {{ livreur.nom }}
+                        </h2>
+                        <p class="text-gray-500">Livreur</p>
+                    </div>
+                </div>
+            </div>
+            <button
+                class="inline-flex items-center px-6 py-3 bg-amber-500 text-white font-semibold rounded-xl hover:bg-amber-600 transition-all shadow-md"
+                (click)="editLivreur()">
+                <i class="fas fa-edit mr-2"></i>Modifier
+            </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div
+                class="bg-gradient-to-br from-[#667eea] to-[#764ba2] rounded-xl p-5 text-white shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white/80 text-sm mb-1">Colis Assignés</p>
+                        <h3 class="text-3xl font-bold">{{ livreur.nombreColisAssignes || 0 }}</h3>
+                    </div>
+                    <i class="fas fa-box text-3xl text-white/50"></i>
+                </div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-cyan-400 to-cyan-500 rounded-xl p-5 text-white shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white/80 text-sm mb-1">En Cours</p>
+                        <h3 class="text-3xl font-bold">{{ livreur.nombreColisEnCours || 0 }}</h3>
+                    </div>
+                    <i class="fas fa-truck text-3xl text-white/50"></i>
+                </div>
+            </div>
+            <div
+                class="bg-gradient-to-br from-emerald-400 to-emerald-500 rounded-xl p-5 text-white shadow-lg hover:-translate-y-1 transition-transform">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white/80 text-sm mb-1">Livrés</p>
+                        <h3 class="text-3xl font-bold">{{ livreur.nombreColisLives || 0 }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle text-3xl text-white/50"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Info Card -->
+            <div class="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-[#667eea]"></i>Informations
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-phone text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Téléphone</p>
+                            <p class="font-semibold text-gray-800">{{ livreur.telephone || 'Non renseigné' }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-car text-purple-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Véhicule</p>
+                            <p class="font-semibold text-gray-800">{{ livreur.vehicule || 'Non renseigné' }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-map-marker-alt text-indigo-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Zone</p>
+                            <p class="font-semibold text-gray-800">{{ livreur.zoneNom || 'Non assigné' }}</p>
+                        </div>
+                    </div>
+                    @if (livreur.dateCreation) {
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mr-3">
+                            <i class="fas fa-calendar text-gray-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Date d&apos;inscription</p>
+                            <p class="font-semibold text-gray-800">{{ livreur.dateCreation | date:'dd/MM/yyyy' }}</p>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Assigned Parcels -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
+                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-boxes mr-2 text-[#667eea]"></i>Colis Assignés
+                    </h3>
+                    <span class="text-sm text-gray-500">{{ livreur.colisAssignes?.length || 0 }} colis</span>
+                </div>
+
+                @if (livreur.colisAssignes && livreur.colisAssignes.length > 0) {
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Description</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Statut</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Priorité</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    Poids</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @for (colis of livreur.colisAssignes; track colis.id) {
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <a [routerLink]="['/parcels', colis.id]"
+                                        class="text-[#667eea] hover:text-[#5a6fd6] font-semibold">
+                                        {{ colis.description || 'Sans description' }}
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                        [ngClass]="getStatusBadgeClass(colis.statut)">
+                                        {{ getStatusLabel(colis.statut) }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                        [ngClass]="getPriorityBadgeClass(colis.priorite)">
+                                        {{ colis.priorite }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-gray-600">{{ colis.poids }} kg</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                } @else {
+                <div class="p-12 text-center">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-inbox text-4xl text-gray-400"></i>
+                    </div>
+                    <p class="text-gray-500">Aucun colis assigné à ce livreur</p>
+                </div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>

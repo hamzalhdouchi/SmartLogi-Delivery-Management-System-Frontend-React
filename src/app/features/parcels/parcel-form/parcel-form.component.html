@@ -1,0 +1,210 @@
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">Nouveau Colis</h2>
+                    <p class="text-muted mb-0">Créer une nouvelle demande de livraison</p>
+                </div>
+                <a routerLink="/parcels" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Retour
+                </a>
+            </div>
+
+            <!-- Loading Indicator -->
+            @if (isLoadingData) {
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Chargement...</span>
+                </div>
+                <p class="mt-2 text-muted">Chargement des données...</p>
+            </div>
+            } @else {
+
+            <!-- Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form [formGroup]="parcelForm" (ngSubmit)="onSubmit()">
+
+                        <!-- Sender Info (Read-only) -->
+                        <div class="alert alert-info d-flex align-items-center mb-4">
+                            <i class="fas fa-user-circle me-3 fs-4"></i>
+                            <div>
+                                <strong>Expéditeur:</strong>
+                                {{ currentUser?.prenom }} {{ currentUser?.nom }} ({{ currentUser?.email }})
+                            </div>
+                        </div>
+
+                        <!-- Parcel Information -->
+                        <h5 class="mb-3 text-primary">
+                            <i class="fas fa-box me-2"></i>Informations du colis
+                        </h5>
+
+                        <div class="row mb-4">
+                            <div class="col-12 mb-3">
+                                <label for="description" class="form-label">Description *</label>
+                                <textarea id="description" class="form-control" formControlName="description"
+                                    [class.is-invalid]="isFieldInvalid('description')" rows="2"
+                                    placeholder="Description du contenu du colis"></textarea>
+                                @if (isFieldInvalid('description')) {
+                                <div class="invalid-feedback">{{ getError('description') }}</div>
+                                }
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="poids" class="form-label">Poids (kg) *</label>
+                                <input type="number" id="poids" class="form-control" formControlName="poids"
+                                    [class.is-invalid]="isFieldInvalid('poids')" step="0.1" min="0.1">
+                                @if (isFieldInvalid('poids')) {
+                                <div class="invalid-feedback">{{ getError('poids') }}</div>
+                                }
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="priorite" class="form-label">Priorité</label>
+                                <select id="priorite" class="form-select" formControlName="priorite">
+                                    @for (priority of priorityOptions; track priority) {
+                                    <option [value]="priority">{{ getPriorityLabel(priority) }}</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="villeDestination" class="form-label">Ville de destination *</label>
+                                <input type="text" id="villeDestination" class="form-control"
+                                    formControlName="villeDestination"
+                                    [class.is-invalid]="isFieldInvalid('villeDestination')"
+                                    placeholder="Ex: Casablanca">
+                                @if (isFieldInvalid('villeDestination')) {
+                                <div class="invalid-feedback">{{ getError('villeDestination') }}</div>
+                                }
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Recipient Selection -->
+                        <h5 class="mb-3 text-primary">
+                            <i class="fas fa-user me-2"></i>Destinataire
+                        </h5>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <label for="destinataireId" class="form-label">Sélectionner le destinataire *</label>
+                                <select id="destinataireId" class="form-select" formControlName="destinataireId"
+                                    [class.is-invalid]="isFieldInvalid('destinataireId')">
+                                    <option value="">-- Choisir un destinataire --</option>
+                                    @for (dest of destinataires; track dest.id) {
+                                    <option [value]="dest.id">{{ getDestinataireDisplayName(dest) }}</option>
+                                    }
+                                </select>
+                                @if (isFieldInvalid('destinataireId')) {
+                                <div class="invalid-feedback">{{ getError('destinataireId') }}</div>
+                                }
+                                @if (destinataires.length === 0) {
+                                <div class="form-text text-warning">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>
+                                    Aucun destinataire disponible
+                                </div>
+                                }
+                            </div>
+
+<!--                            <div class="col-md-3 mb-3">-->
+<!--                                <label for="livreurId" class="form-label">ID Livreur (optionnel)</label>-->
+<!--                                <input type="text" id="livreurId" class="form-control" formControlName="livreurId"-->
+<!--                                    placeholder="ID du livreur assigné">-->
+<!--                            </div>-->
+
+<!--                            <div class="col-md-3 mb-3">-->
+<!--                                <label for="zoneId" class="form-label">ID Zone (optionnel)</label>-->
+<!--                                <input type="text" id="zoneId" class="form-control" formControlName="zoneId"-->
+<!--                                    placeholder="ID de la zone de livraison">-->
+<!--                            </div>-->
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Products -->
+                        <h5 class="mb-3 text-primary">
+                            <i class="fas fa-shopping-cart me-2"></i>Produits
+                        </h5>
+
+                        @if (products.length === 0) {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Aucun produit disponible. Veuillez d'abord créer des produits.
+                        </div>
+                        } @else {
+
+                        <div formArrayName="produits">
+                            @for (product of produits.controls; track $index; let i = $index) {
+                            <div class="card mb-3 bg-light" [formGroupName]="i">
+                                <div class="card-body">
+                                    <div class="row align-items-end">
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label">Sélectionner un produit *</label>
+                                            <select class="form-select" formControlName="produitId"
+                                                (change)="onProductSelect(i)">
+                                                <option value="">-- Choisir un produit --</option>
+                                                @for (prod of products; track prod.id) {
+                                                <option [value]="prod.id">
+                                                    {{ prod.nom }} ({{ prod.categorie }}) - {{ prod.prix }} MAD
+                                                </option>
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-3 mb-2">
+                                            <label class="form-label">Quantité *</label>
+                                            <input type="number" class="form-control" formControlName="quantite"
+                                                min="1">
+                                        </div>
+
+                                        <div class="col-md-3 mb-2">
+                                            <label class="form-label">Prix unitaire (MAD)</label>
+                                            <input type="number" class="form-control" formControlName="prix" step="0.01"
+                                                min="0" readonly>
+                                        </div>
+
+                                        <div class="col-md-2 mb-2">
+                                            @if (produits.length > 1) {
+                                            <button type="button" class="btn btn-outline-danger w-100"
+                                                (click)="removeProduct(i)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            }
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary mb-4" (click)="addProduct()">
+                            <i class="fas fa-plus me-2"></i>Ajouter un produit
+                        </button>
+
+                        }
+
+                        <!-- Submit Button -->
+                        <div class="d-flex justify-content-end gap-3 mt-4">
+                            <a routerLink="/parcels" class="btn btn-outline-secondary btn-lg">
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg" [disabled]="isLoading">
+                                @if (isLoading) {
+                                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                Création en cours...
+                                } @else {
+                                <i class="fas fa-plus me-2"></i>Créer le colis
+                                }
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>

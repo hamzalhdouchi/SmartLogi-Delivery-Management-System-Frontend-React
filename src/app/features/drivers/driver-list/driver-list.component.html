@@ -1,0 +1,203 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+            <div>
+                <h2
+                    class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                    Gestion des Livreurs
+                </h2>
+                <p class="text-gray-500 mt-1">{{ (pagination$ | async)?.totalElements }} livreur(s) au total</p>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-2xl shadow-md p-6 mb-6 border border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Search -->
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" [(ngModel)]="searchTerm" (keyup.enter)="onSearchChange()"
+                        placeholder="Rechercher un livreur..."
+                        class="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all">
+                </div>
+
+                <!-- Zone Filter -->
+                <div>
+                    <select [(ngModel)]="selectedZoneId" (change)="onZoneChange()"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all bg-white">
+                        <option value="">Toutes les zones</option>
+                        @for (zone of zones; track zone.id) {
+                        <option [value]="zone.id">{{ zone.nom }} ({{ zone.codePostal }})</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button
+                        class="flex-1 px-4 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white rounded-xl hover:opacity-90 transition-all flex items-center justify-center font-semibold"
+                        (click)="onSearchChange()">
+                        <i class="fas fa-search mr-2"></i>Rechercher
+                    </button>
+                    <button
+                        class="px-4 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all"
+                        (click)="resetFilters()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        @if (loading$ | async) {
+        <div class="flex items-center justify-center h-64">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#667eea] border-t-transparent"></div>
+        </div>
+        }
+
+        <!-- Table -->
+        @if (!(loading$ | async) && (filteredDrivers$ | async)?.length) {
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                        <tr>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Nom Complet
+                            </th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Téléphone
+                            </th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Véhicule
+                            </th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Zone
+                            </th>
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @for (livreur of (filteredDrivers$ | async); track livreur.id) {
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-gradient-to-br from-[#667eea] to-[#764ba2] flex items-center justify-center text-white font-semibold mr-3">
+                                        {{ livreur.prenom?.charAt(0) }}{{ livreur.nom?.charAt(0) }}
+                                    </div>
+                                    <div>
+                                        <a [routerLink]="['/drivers', livreur.id]"
+                                            class="text-gray-800 font-semibold hover:text-[#667eea] transition-colors">
+                                            {{ livreur.prenom }} {{ livreur.nom }}
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-gray-600">
+                                <i class="fas fa-phone mr-2 text-gray-400"></i>{{ livreur.telephone || '-' }}
+                            </td>
+                            <td class="px-6 py-4">
+                                @if (livreur.vehicule) {
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                                    <i class="fas fa-car mr-1"></i>{{ livreur.vehicule }}
+                                </span>
+                                } @else {
+                                <span class="text-gray-400">-</span>
+                                }
+                            </td>
+                            <td class="px-6 py-4">
+                                @if (livreur.zoneNom) {
+                                <span
+                                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                                    <i class="fas fa-map-marker-alt mr-1"></i>{{ livreur.zoneNom }}
+                                </span>
+                                } @else {
+                                <span class="text-gray-400">Non assigné</span>
+                                }
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <button
+                                        class="inline-flex items-center justify-center w-9 h-9 border-2 border-[#667eea] text-[#667eea] rounded-lg hover:bg-[#667eea] hover:text-white transition-all"
+                                        (click)="viewDetails(livreur)" title="Voir détails">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button
+                                        class="inline-flex items-center justify-center w-9 h-9 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-all"
+                                        (click)="editLivreur(livreur)" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button
+                                        class="inline-flex items-center justify-center w-9 h-9 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all"
+                                        (click)="deleteLivreur(livreur)" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (pagination$ | async; as pagination) {
+            @if (pagination.totalPages > 1) {
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <!-- Simplified pagination as 'pages' getter is gone unless we re-implement it using signals or pipe -->
+                <!-- For now, basic Next/Prev -->
+                <div class="flex items-center justify-between">
+                    <button class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50"
+                        [disabled]="pagination.page === 0" (click)="onPageChange(pagination.page - 1)">
+                        Précédent
+                    </button>
+                    <span>Page {{ pagination.page + 1 }} / {{ pagination.totalPages
+                        }}</span>
+                    <button class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50"
+                        [disabled]="pagination.page >= pagination.totalPages - 1"
+                        (click)="onPageChange(pagination.page + 1)">
+                        Suivant
+                    </button>
+                </div>
+            </div>
+            }
+            }
+        </div>
+        }
+
+        <!-- Empty State -->
+        @if (!(loading$ | async) && !(filteredDrivers$ | async)?.length) {
+        <div class="bg-white rounded-2xl shadow-lg p-12 text-center border border-gray-100">
+            <div
+                class="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-purple-500/10 to-indigo-500/10 rounded-full flex items-center justify-center">
+                <i class="fas fa-user-tie text-5xl text-purple-600"></i>
+            </div>
+            <h4 class="text-2xl font-bold text-gray-800 mb-3">Aucun livreur trouvé</h4>
+            <p class="text-gray-500 mb-8 max-w-md mx-auto">
+                @if (searchTerm || selectedZoneId) {
+                Aucun livreur ne correspond à vos critères de recherche
+                } @else {
+                Il n'y a pas encore de livreurs dans le système
+                }
+            </p>
+            @if (searchTerm || selectedZoneId) {
+            <button
+                class="inline-flex items-center px-6 py-3 border-2 border-[#667eea] text-[#667eea] font-semibold rounded-xl hover:bg-[#667eea] hover:text-white transition-all"
+                (click)="resetFilters()">
+                <i class="fas fa-times mr-2"></i>Réinitialiser les filtres
+            </button>
+            }
+        </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,121 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <a routerLink="/products"
+                class="inline-flex items-center text-gray-500 hover:text-[#667eea] transition-colors mb-4">
+                <i class="fas fa-arrow-left mr-2"></i>Retour aux produits
+            </a>
+            <h2 class="text-3xl font-bold bg-gradient-to-r from-[#667eea] to-[#764ba2] bg-clip-text text-transparent">
+                {{ isEditMode ? 'Modifier le Produit' : 'Nouveau Produit' }}
+            </h2>
+            <p class="text-gray-500 mt-1">
+                {{ isEditMode ? 'Modifiez les informations du produit' : 'Ajoutez un nouveau produit au catalogue' }}
+            </p>
+        </div>
+
+        <!-- Loading -->
+        @if (isLoading) {
+        <div class="flex items-center justify-center h-64">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-[#667eea] border-t-transparent"></div>
+        </div>
+        }
+
+        <!-- Form -->
+        @if (!isLoading) {
+        <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+            <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+
+                <!-- Nom -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-tag mr-2 text-[#667eea]"></i>Nom du produit *
+                    </label>
+                    <input type="text" formControlName="nom"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                        [class.border-red-500]="f['nom'].invalid && f['nom'].touched"
+                        placeholder="Ex: iPhone 15 Pro Max">
+                    @if (f['nom'].invalid && f['nom'].touched) {
+                    <p class="mt-2 text-sm text-red-500">
+                        @if (f['nom'].errors?.['required']) { Le nom est obligatoire }
+                        @else if (f['nom'].errors?.['maxlength']) { Le nom ne doit pas dépasser 100 caractères }
+                    </p>
+                    }
+                </div>
+
+                <!-- Catégorie -->
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                        <i class="fas fa-folder mr-2 text-[#667eea]"></i>Catégorie *
+                    </label>
+                    <input type="text" formControlName="categorie"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                        [class.border-red-500]="f['categorie'].invalid && f['categorie'].touched"
+                        placeholder="Ex: Électronique">
+                    @if (f['categorie'].invalid && f['categorie'].touched) {
+                    <p class="mt-2 text-sm text-red-500">
+                        @if (f['categorie'].errors?.['required']) { La catégorie est obligatoire }
+                        @else if (f['categorie'].errors?.['maxlength']) { La catégorie ne doit pas dépasser 100
+                        caractères }
+                    </p>
+                    }
+                </div>
+
+                <!-- Poids & Prix Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Poids -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-weight-hanging mr-2 text-[#667eea]"></i>Poids (kg) *
+                        </label>
+                        <input type="number" formControlName="poids" step="0.01"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                            [class.border-red-500]="f['poids'].invalid && f['poids'].touched" placeholder="0.00">
+                        @if (f['poids'].invalid && f['poids'].touched) {
+                        <p class="mt-2 text-sm text-red-500">
+                            @if (f['poids'].errors?.['required']) { Le poids est obligatoire }
+                            @else if (f['poids'].errors?.['min']) { Le poids doit être supérieur à 0.01 kg }
+                        </p>
+                        }
+                    </div>
+
+                    <!-- Prix -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">
+                            <i class="fas fa-coins mr-2 text-[#667eea]"></i>Prix (DH) *
+                        </label>
+                        <input type="number" formControlName="prix" step="0.01"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#667eea] focus:border-transparent transition-all"
+                            [class.border-red-500]="f['prix'].invalid && f['prix'].touched" placeholder="0.00">
+                        @if (f['prix'].invalid && f['prix'].touched) {
+                        <p class="mt-2 text-sm text-red-500">
+                            @if (f['prix'].errors?.['required']) { Le prix est obligatoire }
+                            @else if (f['prix'].errors?.['min']) { Le prix doit être supérieur à 0.01 DH }
+                        </p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="submit" [disabled]="isSaving"
+                        class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-[#667eea] to-[#764ba2] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+                        @if (isSaving) {
+                        <div class="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent mr-2">
+                        </div>
+                        Enregistrement...
+                        } @else {
+                        <i class="fas fa-save mr-2"></i>
+                        {{ isEditMode ? 'Mettre à jour' : 'Créer le produit' }}
+                        }
+                    </button>
+                    <button type="button" (click)="cancel()"
+                        class="flex-1 inline-flex items-center justify-center px-6 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all duration-300">
+                        <i class="fas fa-times mr-2"></i>Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+        }
+    </div>
+</div>
