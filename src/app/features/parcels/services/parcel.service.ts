@@ -76,6 +76,7 @@ export class ParcelService {
     updateStatus(id: number, status: ParcelStatus, comment?: string): Observable<Parcel> {
         return this.http.put<Parcel>(`${this.apiUrl}/${id}/status`, { status, comment })
             .pipe(catchError(this.handleError));
+
     }
 
     assignToDriver(id: number, driverId: number): Observable<Parcel> {
